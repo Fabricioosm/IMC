@@ -1,4 +1,6 @@
 import { modal } from "./modal.js"
+import { AlertError } from "./alert-error.js"
+import { notANumber, calculateIMC } from "./utils.js"
 
 const form = document.querySelector('form')
 const inputweight = document.querySelector('#weight')
@@ -8,6 +10,8 @@ const modalWrapper = document.querySelector('.modal-wrapper')
 const modalMessege = document.querySelector('.modal .title span')
 const modalBtnClose = document.querySelector('.modal button.close')
 
+inputweight.oninput = () => AlertError.close()
+inputheight.oninput = () => AlertError.close()
 
 form.onsubmit = event => {
     event.preventDefault()
@@ -15,25 +19,22 @@ form.onsubmit = event => {
     const weight = inputweight.value
     const height = inputheight.value
 
-    const showAlerterror = notNumber(weight) || notNumber(height)
+    const weightOrHeightIsNotANumber = notANumber(weight) || notANumber(height)
 
-    if(showAlerterror) {
-        console.log('erro')
-        return 
+    if(weightOrHeightIsNotANumber) {
+        AlertError.open()
+        return; 
     }
+    
+    AlertError.close()
 
-    const result = IMC(weight, height)
+    const result = calculateIMC(weight, height)
+    displayResultMessage(result)
+}
+
+function displayResultMessage(result){
     const message = `Seu IMC é de ${result}`
 
     modal.message.innerText = message
     modal.open()
 }
-
-function notNumber(value) {
-    return isNaN(value)
-}
-
-const IMC = (weight, height) => {
-    return (weight / ((height / 100) ** 2)).toFixed(2)
-}
-
